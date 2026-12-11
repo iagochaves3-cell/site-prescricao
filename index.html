@@ -4436,7 +4436,9 @@ function calcula(){
  var unFinal = (unDose==='mL'||unDose==='frasco'||unDose==='gota'||unDose==='jato'||unDose==='aplicação'||unDose==='ppm');
  var naoPonderal = (base==='total') || (unFinal && base!=='kg' && base!=='dia');
  var horas=horasDe(ivSel);
- var tomadas = horas ? Math.round(24/horas) : 1;
+ var tomadasRaw = horas ? (24/horas) : 1;
+ var tomadas = Math.max(1, Math.round(tomadasRaw));
+ var fracionada = horas && tomadasRaw < 1;
  var unTot=(tipo==='gotas')?'gotas':(tipo==='comprimido'?'comprimido(s)':'mL');
 
  function qtdTexto(qtd,tp,porUn,gotaMg){
@@ -4446,7 +4448,7 @@ function calcula(){
    if(tp==='unidade'){
      var u=qtd/porUn;
      var txt = u>=1 ? fmtCasas(u) : fmt(u,5);
-     return txt+' unidade(s) de '+Math.round(porUn)+' '+unDose;
+     return txt+' unidade(s) de '+fmtCasas(porUn)+' '+unDose;
    }
    if(tp==='gotas'&&gotaMg>0) return fmtCasas(qtd/gotaMg)+' gotas';
    if(tp==='comprimido') return fmtCasas(qtd/porUn)+' comprimido(s)';
@@ -4466,17 +4468,18 @@ function calcula(){
    var extra = porDiaDose ? ('<br>'+fmtCasas(porTomadaDose)+' '+unDose+' por tomada') : '';
    var qtd = qtdTexto(porTomadaDose,tipo,por,gota);
    var baseTxt = (base.indexOf('/')>=0) ? '/'+base : ((naoPonderal||base==='total') ? '' : '/kg'+rotuloUn);
-   linhas.push('<tr><td>'+rot+' — '+fmt(dkg)+' '+unDose+baseTxt+'</td>'+
+   linhas.push('<tr><td>'+rot+' — '+fmtCasas(dkg)+' '+unDose+baseTxt+'</td>'+
      '<td><span class="destaque">'+destaqueTxt+'</span>'+extra+
      '<br>'+qtd+'</td></tr>');
  });
 
  if(ivSel) linhas.push('<tr><td>Intervalo escolhido</td><td>'+ivSel+'</td></tr>');
- if(horas) linhas.push('<tr><td>Tomadas por dia</td><td>'+tomadas+'</td></tr>');
+ if(horas) linhas.push('<tr><td>'+(fracionada?'Frequência':'Tomadas por dia')+'</td><td>'+
+   (fracionada? ('1 dose a cada '+Math.round(horas)+' h ('+fmt(tomadasRaw,2)+'/dia)') : tomadas)+'</td></tr>');
  // total diário em unidade de volume/forma
  var baseQtd = naoPonderal ? mn : mn*p;
  var porTomadaBase = porDiaDose ? (baseQtd/tomadas) : baseQtd;
- var totalDiaBase = porTomadaBase * tomadas;
+ var totalDiaBase = porDiaDose ? baseQtd : (porTomadaBase * (fracionada ? tomadasRaw : tomadas));
  linhas.push('<tr><td>Total por dia</td><td>'+qtdTexto(totalDiaBase,tipo,por,gota)+'</td></tr>');
  if(dmax) linhas.push('<tr><td>Teto máximo</td><td>'+dmax+'</td></tr>');
  if(dur) linhas.push('<tr><td>Duração</td><td>'+dur+'</td></tr>');
