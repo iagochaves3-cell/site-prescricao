@@ -4443,7 +4443,11 @@ function calcula(){
    if(tp==='solucao'&&(!porUn||porUn<=0)) return fmtCasas(qtd)+' (dose já em unidade final — ver fonte)';
    if(unDose==='g') return fmtCasas(qtd)+' g';
    if(tp==='frasco') return fmtCasas(qtd)+' mg — dissolver em volume definido pelo protocolo';
-   if(tp==='unidade') return fmt(qtd/porUn,3)+' unidade(s) de '+Math.round(porUn)+' mg';
+   if(tp==='unidade'){
+     var u=qtd/porUn;
+     var txt = u>=1 ? fmtCasas(u) : fmt(u,5);
+     return txt+' unidade(s) de '+Math.round(porUn)+' '+unDose;
+   }
    if(tp==='gotas'&&gotaMg>0) return fmtCasas(qtd/gotaMg)+' gotas';
    if(tp==='comprimido') return fmtCasas(qtd/porUn)+' comprimido(s)';
    return fmtCasas(qtd/porUn)+' mL';
